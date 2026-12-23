@@ -1,5 +1,15 @@
 const down = new Set<string>()
 let jumpQueued = false
+const touch = { x: 0, z: 0 }
+
+export function setTouchAxes(x: number, z: number) {
+  touch.x = x
+  touch.z = z
+}
+
+export function queueJump() {
+  jumpQueued = true
+}
 
 const MOVE_KEYS = new Set([
   'KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
@@ -42,7 +52,7 @@ export function installInput(onMove: () => void) {
 export function readAxes() {
   const x = (down.has('KeyD') || down.has('ArrowRight') ? 1 : 0) - (down.has('KeyA') || down.has('ArrowLeft') ? 1 : 0)
   const z = (down.has('KeyS') || down.has('ArrowDown') ? 1 : 0) - (down.has('KeyW') || down.has('ArrowUp') ? 1 : 0)
-  return { x, z }
+  return { x: x + touch.x, z: z + touch.z }
 }
 
 export function consumeJump() {

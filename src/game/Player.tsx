@@ -4,6 +4,7 @@ import { CapsuleCollider, RigidBody, useRapier, type RapierRigidBody } from '@re
 import * as THREE from 'three'
 import { sections } from '../content/sections'
 import { consumeJump, installInput, readAxes } from './input'
+import { emitLanding } from './landings'
 import { gameStore } from './store'
 
 export const GRAVITY = -24
@@ -47,6 +48,10 @@ export function Player() {
   const auto = useRef<{ vx: number; vz: number } | null>(null)
   const lastSafe = useRef<[number, number, number]>(spawnOf(start))
   const wasGrounded = useRef(false)
+  const body3d = useRef<THREE.Group>(null)
+  const squash = useRef(0)
+  const lastVy = useRef(0)
+  const clock = useRef(0)
   const smooth = useRef(new THREE.Vector3())
   const camPos = useRef(new THREE.Vector3())
   const ray = useRef(new rapier.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: -1, z: 0 }))
@@ -75,7 +80,14 @@ export function Player() {
     const grounded = !!hit && v.y <= 0.5
     const under = grounded ? sectionUnder(p.x, p.y, p.z) : undefined
 
-    if (grounded && !wasGrounded.current) auto.current = null // landed
+    if (grounded && !wasGrounded.current) {
+      auto.current = null // landed
+      if (lastVy.current < -4) {
+        squash.current = Math.min(1, -lastVy.current / 14)
+        emitLanding(p.x, p.y - FOOT, p.z)
+      }
+    }
+    lastVy.current = v.y
     wasGrounded.current = grounded
     if (under) {
       lastSafe.current = spawnOf(under.position)
@@ -126,6 +138,25 @@ export function Player() {
       visual.current.rotation.y += diff * (1 - Math.exp(-14 * dt))
     }
 
+    // Procedural animation: idle breathing, run bob, jump stretch, landing squash.
+    if (body3d.current) {
+      clock.current += dt
+      const speed = Math.hypot(vx, vz)
+      squash.current = Math.max(0, squash.current - dt * 4)
+      let sy: number
+      let by = 0
+      if (!grounded) sy = 1 + Math.min(0.25, Math.abs(vy) * 0.02)
+      else if (speed > 0.5) {
+        const ph = Math.sin(clock.current * 16)
+        sy = 1 + ph * 0.05
+        by = Math.abs(ph) * 0.08
+      } else sy = 1 + Math.sin(clock.current * 2.5) * 0.02
+      sy -= squash.current * 0.3
+      const sxz = 1 / Math.sqrt(sy)
+      body3d.current.scale.set(sxz, sy, sxz)
+      body3d.current.position.y = by - (1 - sy) * FOOT
+    }
+
     // Follow camera.
     const desired = new THREE.Vector3(p.x, p.y, p.z).add(CAM_OFFSET)
     if (camPos.current.lengthSq() === 0) camPos.current.copy(desired)
@@ -145,6 +176,7 @@ export function Player() {
     >
       <CapsuleCollider args={[HALF, RADIUS]} friction={0} />
       <group ref={visual}>
+        <group ref={body3d}>
         <mesh castShadow>
           <capsuleGeometry args={[RADIUS, HALF * 2, 4, 8]} />
           <meshStandardMaterial color="#ff5d8f" flatShading />
@@ -157,6 +189,7 @@ export function Player() {
           <sphereGeometry args={[0.07, 8, 8]} />
           <meshBasicMaterial color="#222" />
         </mesh>
+        </group>
       </group>
     </RigidBody>
   )
