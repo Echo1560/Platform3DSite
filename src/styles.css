@@ -19,3 +19,29 @@ canvas { display: block; }
 
 @keyframes pop { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { .panel article { animation: none; } }
+
+.loading { position: fixed; inset: 0; display: grid; place-items: center; font-size: 1.2rem; font-weight: 600; z-index: 3; }
+
+.touch { position: fixed; inset: auto 0 0 0; z-index: 3; pointer-events: none; display: flex; justify-content: space-between; align-items: flex-end; padding: 16px 20px calc(16px + env(safe-area-inset-bottom)); }
+.joystick { pointer-events: auto; touch-action: none; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,.45); display: grid; place-items: center; }
+.knob { width: 52px; height: 52px; border-radius: 50%; background: rgba(31,36,48,.8); }
+.jump { pointer-events: auto; touch-action: none; width: 84px; height: 84px; border: 0; border-radius: 50%; font: inherit; font-weight: 700; background: #ff5d8f; color: #fff; user-select: none; }
+.jump:active { transform: scale(.94); }
+
+@media (max-width: 640px) {
+  .nav { left: 8px; right: 8px; transform: none; overflow-x: auto; }
+  .nav ul { width: max-content; margin: 0 auto; }
+  .nav button { padding: 8px 12px; }
+  .panel { left: 8px; bottom: 150px; max-width: calc(100vw - 16px); max-height: 38vh; overflow-y: auto; }
+  .panel h1 { font-size: 1.15rem; }
+}
+
+.flat { min-height: 100%; overflow-y: auto; height: 100vh; background: #f4f8fc; }
+.flat header { position: sticky; top: 0; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 10px 16px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.flat nav ul { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; list-style: none; }
+.flat a { color: #3730a3; }
+.flat header button { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid #1f2430; background: #fff; cursor: pointer; }
+.flat a:focus-visible, .flat button:focus-visible { outline: 3px solid #4f46e5; outline-offset: 2px; }
+.flat main { max-width: 720px; margin: 0 auto; padding: 16px; }
+.flat section { background: #fff; border-left: 8px solid; border-radius: 12px; padding: 8px 20px 16px; margin: 16px 0; scroll-margin-top: 72px; }
+.flat p { line-height: 1.5; }
