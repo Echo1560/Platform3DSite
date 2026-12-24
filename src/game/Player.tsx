@@ -4,7 +4,7 @@ import { CapsuleCollider, RigidBody, useRapier, type RapierRigidBody } from '@re
 import * as THREE from 'three'
 import { sections } from '../content/sections'
 import { cam, installCameraInput } from './camera'
-import { Hero } from './Hero'
+import { Hero, type HeroMotion } from './Hero'
 import { consumeJump, installInput, isJumpHeld, readMove } from './input'
 import { emitLanding } from './landings'
 import {
@@ -22,6 +22,7 @@ import {
   type AnimState,
 } from './movement'
 import { gameStore } from './store'
+import { world as shared } from './toon'
 import {
   CAM_RECENTER_DELAY,
   CAM_RECENTER_RATE,
@@ -84,6 +85,7 @@ export function Player() {
   const anim = useRef<AnimState>('idle')
   const vel = useRef({ x: 0, z: 0 })
   const facing = useRef(0)
+  const motion = useRef<HeroMotion>({ speed: 0, vy: 0, turn: 0 })
   const camPos = useRef(new THREE.Vector3())
   const camDist = useRef(0)
   const tmp = useRef({ dir: new THREE.Vector3(), cam: new THREE.Vector3() })
@@ -93,7 +95,7 @@ export function Player() {
   useEffect(() => installInput(() => gameStore.setTarget(null)), [])
   useEffect(() => installCameraInput(gl.domElement), [gl])
 
-  useFrame(({ camera }, rawDelta) => {
+  useFrame(({ camera, size }, rawDelta) => {
     const rb = body.current
     if (!rb) return
     const dt = Math.min(rawDelta, 0.05)
@@ -189,10 +191,16 @@ export function Player() {
 
     // Face movement direction.
     const speed2d = Math.hypot(vel.current.x, vel.current.z)
+    let turn = 0
     if (speed2d > 0.5) {
-      facing.current += angleDiff(facing.current, Math.atan2(vel.current.x, vel.current.z)) * (1 - Math.exp(-14 * dt))
+      turn = angleDiff(facing.current, Math.atan2(vel.current.x, vel.current.z)) * (1 - Math.exp(-14 * dt))
+      facing.current += turn
       if (visual.current) visual.current.rotation.y = facing.current
     }
+    motion.current.speed = speed2d
+    motion.current.vy = vy
+    motion.current.turn = dt > 0 ? turn / dt : 0
+    shared.player.value.set(p.x, p.y, p.z)
 
     anim.current = pickAnimState({
       grounded: grounded && vy <= 0.5,
@@ -227,7 +235,9 @@ export function Player() {
     if (camPos.current.lengthSq() === 0) camPos.current.copy(t.cam)
     else camPos.current.lerp(t.cam, 1 - Math.exp(-14 * dt))
     camera.position.copy(camPos.current)
-    camera.lookAt(ox, oy, oz)
+    // Portrait screens: aim a bit below the character so it sits above the content panel.
+    const portrait = size.width < size.height
+    camera.lookAt(ox, oy - (portrait ? 1.6 : 0), oz)
   })
 
   return (
@@ -241,7 +251,7 @@ export function Player() {
     >
       <CapsuleCollider args={[HALF, RADIUS]} friction={0} />
       <group ref={visual}>
-        <Hero state={anim} />
+        <Hero state={anim} motion={motion} />
       </group>
     </RigidBody>
   )

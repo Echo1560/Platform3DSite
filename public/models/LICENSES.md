@@ -12,3 +12,6 @@ No third-party trademarked assets are included.
 
 ## Environment (TITA-267)
 Islands, rock bases, clouds, sky dome, grass and the toon gradient map are generated in code (`src/game/Platforms.tsx`, `Sky.tsx`, `Grass.tsx`, `toon.ts`); no new binary assets, no textures. No Nintendo/Zelda assets.
+
+## Stylised look (TITA-268)
+The character outfit (vertex colours, hair, scarf, belt, satchel, tunic, cape, paraglider), islands, grass, trees, ruins, banners (painted on a canvas at runtime), waterfalls, sky, clouds, mountains and valley are all generated in code in `src/game/`. UI ornaments are inline CSS/SVG written for this project, and the UI uses system serif fonts (no font files shipped). No Nintendo/Zelda assets, names or designs are used.
