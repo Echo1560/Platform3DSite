@@ -4,6 +4,7 @@ import { useAnimations, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import type { AnimState } from './movement'
 import { ANIM_FADE } from './tuning'
+import { toonGradient } from './toon'
 
 const URL = `${import.meta.env.BASE_URL}models/hero.glb`
 const ONE_SHOT = new Set<AnimState>(['jump', 'land'])
@@ -77,11 +78,11 @@ export function Hero({ state }: { state: RefObject<AnimState> }) {
       <group ref={glider} position={[0, 2.35, -0.05]}>
         <mesh castShadow scale={[1.7, 0.14, 1.2]}>
           <sphereGeometry args={[0.6, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
-          <meshStandardMaterial color="#f2c14e" side={THREE.DoubleSide} flatShading />
+          <meshToonMaterial color="#f2c14e" side={THREE.DoubleSide} gradientMap={toonGradient()} />
         </mesh>
         <mesh position={[0, 0.02, 0]} scale={[1.72, 0.04, 1.22]}>
           <sphereGeometry args={[0.6, 16, 4, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2]} />
-          <meshStandardMaterial color="#d9534f" flatShading />
+          <meshToonMaterial color="#d9534f" gradientMap={toonGradient()} />
         </mesh>
         {[-1, 1].map((s) => (
           <mesh key={s} position={[s * 0.32, -0.28, 0]} rotation={[0, 0, -s * 0.5]}>
