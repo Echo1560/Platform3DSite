@@ -28,11 +28,11 @@ export const STAMINA_GLIDE_DRAIN = 0.22
 export const STAMINA_REGEN = 0.45
 
 /** Orbit camera. */
-export const CAM_DIST = 14
+export const CAM_DIST = 12
 export const CAM_DIST_MIN = 7
 export const CAM_DIST_MAX = 22
-export const CAM_PITCH = 0.5
-export const CAM_PITCH_MIN = 0.12
+export const CAM_PITCH = 0.3
+export const CAM_PITCH_MIN = 0.05
 export const CAM_PITCH_MAX = 1.2
 export const CAM_RECENTER_DELAY = 2
 export const CAM_RECENTER_RATE = 1.6
