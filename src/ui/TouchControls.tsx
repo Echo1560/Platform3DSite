@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { queueJump, setTouchAxes } from '../game/input'
+import { queueJump, releaseJump, setTouchAxes } from '../game/input'
 
 const RADIUS = 48
 
@@ -49,10 +49,13 @@ export function TouchControls() {
         className="jump"
         onPointerDown={(e) => {
           e.preventDefault()
+          e.currentTarget.setPointerCapture(e.pointerId)
           queueJump()
         }}
+        onPointerUp={releaseJump}
+        onPointerCancel={releaseJump}
       >
-        Saltar
+        Saltar / planear
       </button>
     </div>
   )
