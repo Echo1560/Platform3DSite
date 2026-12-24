@@ -7,7 +7,7 @@ export function Panel() {
   return (
     <aside className="panel" aria-live="polite" aria-label="Contenido de la sección">
       {section && (
-        <article key={section.id} style={{ borderColor: section.color }}>
+        <article key={section.id} style={{ '--section': section.color } as React.CSSProperties}>
           <h1>{section.title}</h1>
           {section.body.map((p, i) => (
             <p key={i}>{p}</p>
