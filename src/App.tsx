@@ -3,6 +3,8 @@ import { Nav } from './ui/Nav'
 import { Panel } from './ui/Panel'
 import { Fallback2D } from './ui/Fallback2D'
 import { TouchControls } from './ui/TouchControls'
+import { StaminaRing } from './ui/StaminaRing'
+import { STAMINA_ENABLED } from './game/tuning'
 
 const Scene = lazy(() => import('./game/Scene'))
 
@@ -31,7 +33,8 @@ export default function App() {
         <Scene />
         <Nav />
         <Panel />
-        {isTouch() ? <TouchControls /> : <p className="hint">WASD / flechas: mover · Espacio: saltar</p>}
+        {STAMINA_ENABLED && <StaminaRing />}
+        {isTouch() ? <TouchControls /> : <p className="hint">WASD mover · Shift correr · Espacio saltar (mantén: planear) · Arrastra: cámara</p>}
       </Suspense>
     </>
   )

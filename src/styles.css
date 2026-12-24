@@ -45,3 +45,5 @@ canvas { display: block; }
 .flat main { max-width: 720px; margin: 0 auto; padding: 16px; }
 .flat section { background: #fff; border-left: 8px solid; border-radius: 12px; padding: 8px 20px 16px; margin: 16px 0; scroll-margin-top: 72px; }
 .flat p { line-height: 1.5; }
+
+.stamina { position: fixed; right: 16px; top: 64px; z-index: 2; pointer-events: none; }

@@ -17,6 +17,23 @@ test.describe('3D mode', () => {
   })
 })
 
+test.describe('3D mode with keyboard', () => {
+  test('still reaches sections after Space, with no console errors', async ({ page }) => {
+    const errors: string[] = []
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+    page.on('pageerror', (e) => errors.push(e.message))
+    await page.goto('/')
+    const nav = page.getByRole('navigation', { name: 'Secciones' })
+    await expect(nav).toBeVisible()
+    await page.keyboard.press('Space')
+    for (const s of sections) {
+      await nav.getByRole('button', { name: s.label, exact: true }).click()
+      await expect(page.getByRole('complementary', { name: 'Contenido de la sección' }).getByRole('heading', { name: s.title })).toBeVisible({ timeout: 30_000 })
+    }
+    expect(errors).toEqual([])
+  })
+})
+
 test.describe('2D fallback', () => {
   test.use({ reducedMotion: 'reduce' })
 
